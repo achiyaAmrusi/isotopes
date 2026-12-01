@@ -48,9 +48,10 @@ class Isotope(ZAID):
         Fractional natural abundance of the isotope in nature.
         For elements, this is a dictionary for its naturally occuring isotopes.
     excitation_energy: float
-        Excitation energy (eV) of this nuclear state above the ground state, as given
-        by NUBASE: 0 for ground states, nan for elements. Where NUBASE does not know
-        the order of two levels, an isomer can be given at 0 or below.
+        Excitation energy (eV) of this nuclear state relative to the state NUBASE
+        labels as the ground state: 0 for ground states, nan for elements.
+        Where the order of the two levels is uncertain, NUBASE can give an isomer
+        at or below the labelled ground state; such values are clipped to 0.
 
     Examples
     --------
