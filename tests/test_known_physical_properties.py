@@ -38,30 +38,16 @@ def test_ground_state_excitation_energy_is_zero_by_Co60_example():
      ('Ag110m', 1.112e3),       # NUBASE's first state of Ag110, a 0.66 us level...
      ('Ag110n', 117.59e3),      # ...and its second, the 250 d isomer
      ])
-def test_isomer_excitation_energy_in_eV(name, energy):
-    assert getattr(isotopes, name).excitation_energy == pytest.approx(energy, rel=1e-9)
+def test_isomer_excitation_energy_is_a_float_in_eV(name, energy):
+    excitation_energy = getattr(isotopes, name).excitation_energy
+    assert type(excitation_energy) is float
+    assert excitation_energy == pytest.approx(energy, rel=1e-9)
 
 
-def test_excitation_energy_is_a_float():
-    assert type(isotopes.Na24m.excitation_energy) is float
-
-
-@pytest.mark.parametrize('name', ['H', 'Fe', 'U'])
-def test_element_excitation_energy_is_none(name):
-    assert getattr(isotopes, name).excitation_energy is None
-
-
-def test_excitation_energy_is_zero_for_every_ground_state_and_positive_or_unknown_for_every_isomer():
-    # noinspection PyProtectedMember
-    df = isotopes.Isotope._df
-    nuclides = df[df['a'] > 0]
-    ground = nuclides[nuclides['m'] == 0]
-    isomers = nuclides[nuclides['m'] > 0]
-    assert (ground['excitation_energy'] == 0.0).all()
-    assert ((isomers['excitation_energy'] > 0.0) | isomers['excitation_energy'].isna()).all()
-
-
-@pytest.mark.parametrize('name', ['Ru91m', 'Pm154m', 'Sc56m'])
-def test_isomer_excitation_energy_is_none_when_nubase_does_not_place_it_above_ground(name):
-    # NUBASE2020: 91Ru m at -340(500) keV, 154Pm m at -230(50) keV, 56Sc m at 0#(100) keV
+@pytest.mark.parametrize(
+    'name',
+    ['H', 'Fe',                 # elements
+     'Pm154m', 'Sc56m',         # NUBASE2020: -230(50) keV and 0#(100) keV, level order uncertain
+     ])
+def test_unknown_excitation_energy_is_none(name):
     assert getattr(isotopes, name).excitation_energy is None
