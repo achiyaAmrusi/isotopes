@@ -4,8 +4,6 @@ If these tests break, it could be because the underlying data was updated,
 but in any other case this is probably a big no-no.
 
 """
-import math
-
 import pytest
 
 import isotopes
@@ -49,21 +47,21 @@ def test_excitation_energy_is_a_float():
 
 
 @pytest.mark.parametrize('name', ['H', 'Fe', 'U'])
-def test_element_excitation_energy_is_nan(name):
-    assert math.isnan(getattr(isotopes, name).excitation_energy)
+def test_element_excitation_energy_is_none(name):
+    assert getattr(isotopes, name).excitation_energy is None
 
 
-def test_excitation_energy_is_zero_for_every_ground_state_and_non_negative_for_every_isomer():
+def test_excitation_energy_is_zero_for_every_ground_state_and_positive_or_unknown_for_every_isomer():
     # noinspection PyProtectedMember
     df = isotopes.Isotope._df
     nuclides = df[df['a'] > 0]
     ground = nuclides[nuclides['m'] == 0]
     isomers = nuclides[nuclides['m'] > 0]
     assert (ground['excitation_energy'] == 0.0).all()
-    assert (isomers['excitation_energy'] >= 0.0).all()
+    assert ((isomers['excitation_energy'] > 0.0) | isomers['excitation_energy'].isna()).all()
 
 
 @pytest.mark.parametrize('name', ['Ru91m', 'Pm154m', 'Sc56m'])
-def test_isomer_excitation_energy_is_clipped_to_zero_when_nubase_gives_it_below_zero(name):
+def test_isomer_excitation_energy_is_none_when_nubase_does_not_place_it_above_ground(name):
     # NUBASE2020: 91Ru m at -340(500) keV, 154Pm m at -230(50) keV, 56Sc m at 0#(100) keV
-    assert getattr(isotopes, name).excitation_energy == 0.0
+    assert getattr(isotopes, name).excitation_energy is None
