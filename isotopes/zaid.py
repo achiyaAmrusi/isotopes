@@ -1,4 +1,4 @@
-from functools import lru_cache
+from functools import cache
 from typing import Optional, Type, TypeVar
 
 from isotopes._format import (
@@ -50,7 +50,7 @@ class ZAID(int):
     """
 
     # noinspection PyInitNewSignature
-    @lru_cache(maxsize=None)
+    @cache
     def __new__(cls, Z: int, A: int, m: int, /):
         if Z < 0:
             raise ValueError(f"{Z=} must be non-negative.")
