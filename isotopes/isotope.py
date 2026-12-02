@@ -20,7 +20,7 @@ class UnknownIsotopeError(ValueError):
     """An error for when the required Isotope for creation isn't in the database.
 
     """
-    pass
+    pass # noqa: PIE790
 
 
 class Isotope(ZAID):
